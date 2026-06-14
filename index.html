@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Escalas & Impacto Financeiro — Restaurantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0b1a; --bg2:#1a1030; --bg3:#231540;
+  --purple:#6c3ce7; --purple-soft:rgba(108,60,231,0.10);
+  --t1:#ffffff; --t2:#c8b8e8;
+  --red:#e74c3c; --green:#00d9a0; --amber:#f5a623;
+  --border:rgba(108,60,231,0.25);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:'Outfit',sans-serif;background:var(--bg);color:var(--t1);
+  min-height:100vh;line-height:1.5;
+  background-image:radial-gradient(1200px 600px at 80% -10%,rgba(108,60,231,0.18),transparent),
+                   radial-gradient(900px 500px at -10% 110%,rgba(108,60,231,0.12),transparent);
+}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 60px;}
+header{text-align:center;margin-bottom:32px;}
+.eyebrow{color:var(--purple);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+h1{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.5px;}
+h1 span{background:linear-gradient(90deg,#9b6cff,#6c3ce7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.subtitle{color:var(--t2);font-size:15px;margin-top:8px;max-width:560px;margin-inline:auto;}
+.grid{display:grid;grid-template-columns:1fr 1.05fr;gap:24px;align-items:start;}
+@media(max-width:900px){.grid{grid-template-columns:1fr;}}
+.panel{background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid var(--border);border-radius:18px;padding:24px;}
+.panel + .panel{margin-top:0;}
+.section{margin-bottom:24px;}
+.section:last-child{margin-bottom:0;}
+.section-title{font-size:13px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+label{display:block;font-size:13px;color:var(--t2);font-weight:500;margin-bottom:6px;}
+input,select{
+  width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  color:var(--t1);font-family:inherit;font-size:15px;padding:11px 13px;outline:none;transition:.18s;
+}
+input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-soft);}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+details{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden;}
+summary{padding:13px 16px;cursor:pointer;font-weight:600;font-size:14px;color:var(--t2);list-style:none;user-select:none;display:flex;align-items:center;justify-content:space-between;}
+summary::-webkit-details-marker{display:none;}
+summary::after{content:'+';font-size:18px;color:var(--purple);}
+details[open] summary::after{content:'−';}
+.details-body{padding:4px 16px 16px;}
+.btn{
+  width:100%;border:none;border-radius:11px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;
+  cursor:pointer;transition:.18s;letter-spacing:.3px;
+}
+.btn-primary{background:linear-gradient(90deg,#7b4cf0,#6c3ce7);color:#fff;box-shadow:0 8px 24px rgba(108,60,231,.35);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(108,60,231,.45);}
+.btn-add{background:var(--purple-soft);color:var(--purple);border:1px dashed var(--purple);}
+.btn-add:hover{background:rgba(108,60,231,.18);}
+.emp-list{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;}
+.emp-list::-webkit-scrollbar{width:6px;}
+.emp-list::-webkit-scrollbar-thumb{background:var(--purple);border-radius:3px;}
+.emp{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;}
+.emp-info{flex:1;min-width:0;}
+.emp-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.emp-sal{font-size:13px;color:var(--t2);}
+.emp-remove{background:none;border:none;color:var(--red);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:6px;line-height:1;}
+.emp-remove:hover{background:rgba(231,76,60,.15);}
+.empty{text-align:center;color:var(--t2);font-size:13px;padding:22px;opacity:.7;}
+/* dashboard */
+.dash-empty{text-align:center;padding:80px 20px;color:var(--t2);}
+.dash-empty svg{opacity:.4;margin-bottom:16px;}
+.card{background:linear-gradient(180deg,var(--bg3),var(--bg2));border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;}
+.card-label{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t2);margin-bottom:6px;}
+.card-big{font-size:30px;font-weight:800;letter-spacing:-1px;}
+.card-sub{font-size:13px;color:var(--t2);margin-top:4px;}
+.breakdown{margin-top:14px;border-top:1px solid var(--border);padding-top:14px;display:flex;flex-direction:column;gap:7px;}
+.bd-row{display:flex;justify-content:space-between;font-size:13px;}
+.bd-row span:first-child{color:var(--t2);}
+.bd-row span:last-child{font-weight:600;font-variant-numeric:tabular-nums;}
+.regimes{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:520px){.regimes{grid-template-columns:1fr;}}
+.regime{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px;position:relative;}
+.regime.best{border-color:var(--green);box-shadow:0 0 0 1px var(--green);}
+.regime-tag{position:absolute;top:-9px;right:12px;background:var(--green);color:#04140f;font-size:10px;font-weight:800;padding:3px 9px;border-radius:6px;letter-spacing:.5px;}
+.regime-name{font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px;}
+.regime-cost{font-size:21px;font-weight:800;letter-spacing:-.5px;}
+.regime-head{font-size:12px;color:var(--t2);margin-top:6px;}
+.regime-diff{font-size:13px;font-weight:600;margin-top:8px;}
+.alert{border-radius:16px;padding:20px;text-align:center;font-weight:600;}
+.alert.up{background:rgba(231,76,60,.12);border:1px solid var(--red);color:var(--red);}
+.alert.down{background:rgba(0,217,160,.12);border:1px solid var(--green);color:var(--green);}
+.alert-big{font-size:26px;font-weight:800;display:block;margin-top:4px;}
+.foot-note{font-size:12px;color:var(--t2);opacity:.7;margin-top:8px;}
+footer{text-align:center;margin-top:40px;color:var(--t2);font-size:13px;opacity:.7;}
+footer a{color:var(--purple);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">// WORKFORCE MANAGEMENT</div>
+    <h1>Simulador de <span>Escalas & Custo Real</span></h1>
+    <p class="subtitle">Calcule o custo real por colaborador e compare regimes de jornada (6x1, 5x2 e 12x36) com encargos da CLT.</p>
+  </header>
+
+  <div class="grid">
+    <!-- ESQUERDA: configuração -->
+    <div class="panel">
+      <div class="section">
+        <div class="section-title">⚙️ Operação</div>
+        <div class="row-3">
+          <div><label>Abertura</label><input type="time" id="abertura" value="11:00"></div>
+          <div><label>Fechamento</label><input type="time" id="fechamento" value="23:00"></div>
+          <div><label>Dias/semana</label><input type="number" id="dias" value="7" min="1" max="7"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <details>
+          <summary>Configurações avançadas de encargos</summary>
+          <div class="details-body">
+            <div class="row">
+              <div><label>FGTS (%)</label><input type="number" id="fgts" value="8" step="0.01"></div>
+              <div><label>Férias + 1/3 (%)</label><input type="number" id="ferias" value="11.11" step="0.01"></div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <div><label>13º Salário (%)</label><input type="number" id="decimo" value="8.33" step="0.01"></div>
+              <div><label>INSS + RAT (%)</label><input type="number" id="inss" value="21.5" step="0.01"></div>
+            </div>
+            <div style="margin-top:12px">
+              <label>Regime tributário</label>
+              <select id="regime">
+                <option value="simples">Simples Nacional (sem INSS patronal)</option>
+                <option value="lucroreal" selected>Lucro Real / Presumido (INSS 20% + RAT 1,5%)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="section">
+        <div class="section-title">👥 Quadro de colaboradores</div>
+        <div class="row">
+          <div><label>Nome / Cargo</label><input type="text" id="empNome" placeholder="Ex: Garçom"></div>
+          <div><label>Salário base (R$)</label><input type="number" id="empSal" placeholder="1500"></div>
+        </div>
+        <button class="btn btn-add" style="margin-top:12px" onclick="addEmp()">+ Adicionar colaborador</button>
+        <div class="emp-list" id="empList"><div class="empty">Nenhum colaborador. Adicione acima.</div></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="simular()">⚡ Simular impacto</button>
+    </div>
+
+    <!-- DIREITA: dashboard -->
+    <div class="panel" id="dash">
+      <div class="dash-empty">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#6c3ce7" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 14l3-4 3 2 5-7"/></svg>
+        <p>Adicione colaboradores e clique em <b>Simular impacto</b> para ver os cenários.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Ferramenta de simulação — não substitui consultoria contábil. Cálculos baseados em provisões CLT padrão.<br>
+    Feito por <a href="https://github.com/felipeele">Felipe Ferreira</a>
+  </footer>
+</div>
+
+<script>
+'use strict';
+let emps = [];
+const $ = id => document.getElementById(id);
+const brl = v => 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function addEmp(){
+  const nome = $('empNome').value.trim();
+  const sal = parseFloat($('empSal').value);
+  if(!nome || !sal || sal<=0){ return; }
+  emps.push({nome, sal});
+  $('empNome').value=''; $('empSal').value=''; $('empNome').focus();
+  renderEmps();
+}
+function removeEmp(i){ emps.splice(i,1); renderEmps(); }
+function renderEmps(){
+  const el = $('empList');
+  if(!emps.length){ el.innerHTML = '<div class="empty">Nenhum colaborador. Adicione acima.</div>'; return; }
+  el.innerHTML = emps.map((e,i)=>`
+    <div class="emp">
+      <div class="emp-info">
+        <div class="emp-name">${esc(e.nome)}</div>
+        <div class="emp-sal">${brl(e.sal)}</div>
+      </div>
+      <button class="emp-remove" onclick="removeEmp(${i})" title="Remover">×</button>
+    </div>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+
+// custo real mensal de um salário, aplicando provisões
+function custoReal(sal, p){
+  return sal * (1 + p.fgts + p.ferias + p.decimo + p.inss);
+}
+
+function simular(){
+  if(!emps.length){ return; }
+  const p = {
+    fgts: (+$('fgts').value||0)/100,
+    ferias: (+$('ferias').value||0)/100,
+    decimo: (+$('decimo').value||0)/100,
+    inss: $('regime').value==='simples' ? 0 : (+$('inss').value||0)/100,
+  };
+  const dias = +$('dias').value||7;
+
+  // cenário atual: 6x1 (jornada 44h)
+  const custos = emps.map(e=>custoReal(e.sal, p));
+  const totalAtual = custos.reduce((a,b)=>a+b,0);
+  const qtdAtual = emps.length;
+  const horasAtuais = qtdAtual * 44;        // capacidade operacional atual
+  const custoMedio = totalAtual / qtdAtual;
+
+  // breakdown agregado
+  const baseTot = emps.reduce((a,e)=>a+e.sal,0);
+  const bd = {
+    base: baseTot,
+    fgts: baseTot*p.fgts, ferias: baseTot*p.ferias,
+    decimo: baseTot*p.decimo, inss: baseTot*p.inss,
+  };
+
+  // regimes: para manter mesma capacidade de horas, recalcula headcount
+  const regimes = [
+    { nome:'6x1 (atual)', jornada:44, ref:true },
+    { nome:'5x2 Fixo', jornada:40 },
+    { nome:'5x2 Rotativo', jornada:40, folguista:true },
+    { nome:'12x36', jornada:36 },
+  ].map(r=>{
+    const headcount = Math.ceil(horasAtuais / r.jornada);
+    let custo = headcount * custoMedio;
+    // 5x2 rotativo: adicional de folguista (~+8% pela cobertura de domingos)
+    if(r.folguista) custo *= 1.08;
+    return {...r, headcount, custo};
+  });
+
+  const ref = regimes[0].custo;
+  const best = regimes.reduce((m,r)=>r.custo<m.custo?r:m, regimes[0]);
+
+  $('dash').innerHTML = `
+    <div class="card">
+      <div class="card-label">Cenário atual · 6x1</div>
+      <div class="card-big">${brl(totalAtual)}</div>
+      <div class="card-sub">${qtdAtual} colaboradores · ${horasAtuais}h/semana de capacidade</div>
+      <div class="breakdown">
+        <div class="bd-row"><span>Salário base</span><span>${brl(bd.base)}</span></div>
+        <div class="bd-row"><span>FGTS</span><span>${brl(bd.fgts)}</span></div>
+        <div class="bd-row"><span>Férias + 1/3</span><span>${brl(bd.ferias)}</span></div>
+        <div class="bd-row"><span>13º salário</span><span>${brl(bd.decimo)}</span></div>
+        <div class="bd-row"><span>INSS + RAT</span><span>${brl(bd.inss)}</span></div>
+      </div>
+    </div>
+
+    <div class="card-label" style="margin:4px 2px 12px">Comparativo de regimes</div>
+    <div class="regimes">
+      ${regimes.map(r=>{
+        const diff = r.custo - ref;
+        const isBest = r===best;
+        return `<div class="regime${isBest?' best':''}">
+          ${isBest?'<span class="regime-tag">MENOR CUSTO</span>':''}
+          <div class="regime-name">${r.nome}</div>
+          <div class="regime-cost">${brl(r.custo)}</div>
+          <div class="regime-head">${r.headcount} colaboradores · ${r.jornada}h</div>
+          ${r.ref?'<div class="regime-diff" style="color:var(--t2)">referência</div>'
+            :`<div class="regime-diff" style="color:${diff>0?'var(--red)':'var(--green)'}">
+                ${diff>0?'▲ +':'▼ '}${brl(Math.abs(diff))}/mês</div>`}
+        </div>`;
+      }).join('')}
+    </div>
+
+    ${(()=>{ const d = best.custo - ref;
+      if(best.ref || Math.abs(d)<1) return `<div class="alert down" style="margin-top:16px">O regime atual (6x1) já é o de menor custo.</div>`;
+      return `<div class="alert down" style="margin-top:16px">
+        Melhor cenário: <b>${best.nome}</b><span class="alert-big">Economia de ${brl(Math.abs(d))}/mês</span>
+        <div class="foot-note">Requer ajuste de ${best.headcount - qtdAtual >=0 ? '+'+(best.headcount-qtdAtual) : (best.headcount-qtdAtual)} colaboradores para manter a cobertura.</div>
+      </div>`;
+    })()}
+  `;
+}
+
+// Enter no salário adiciona
+$('empSal').addEventListener('keydown',e=>{ if(e.key==='Enter') addEmp(); });
+</script>
+</body>
+</html>
