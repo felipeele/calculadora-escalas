@@ -3,135 +3,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Simulador de Escalas & Impacto Financeiro — Restaurantes</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<title>Simulador de Escalas & Custo Real — Hub dos Restaurantes</title>
 <style>
+/* ÍNDICE DO CSS — grep por "SECTION:" pra ir direto:
+   SECTION: BASE · SECTION: HEADER · SECTION: TABS · SECTION: FORM · SECTION: DASHBOARD · SECTION: MOBILE */
+
+/* SECTION: BASE */
 :root{
-  --bg:#0f0b1a; --bg2:#1a1030; --bg3:#231540;
-  --purple:#6c3ce7; --purple-soft:rgba(108,60,231,0.10);
-  --t1:#ffffff; --t2:#c8b8e8;
-  --red:#e74c3c; --green:#00d9a0; --amber:#f5a623;
-  --border:rgba(108,60,231,0.25);
+  --bg:#0f172a; --panel:#1e293b; --panel2:#273449; --border:#334155;
+  --text:#e2e8f0; --text-strong:#f1f5f9; --muted:#64748b; --muted2:#94a3b8;
+  --indigo:#6366f1; --purple:#7c3aed; --green:#22d3a0; --red:#f43f5e;
 }
-*{margin:0;padding:0;box-sizing:border-box;}
+*{box-sizing:border-box;margin:0;padding:0;}
 body{
-  font-family:'Outfit',sans-serif;background:var(--bg);color:var(--t1);
+  font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);
   min-height:100vh;line-height:1.5;
-  background-image:radial-gradient(1200px 600px at 80% -10%,rgba(108,60,231,0.18),transparent),
-                   radial-gradient(900px 500px at -10% 110%,rgba(108,60,231,0.12),transparent);
 }
 .wrap{max-width:1280px;margin:0 auto;padding:28px 22px 60px;}
-header{text-align:center;margin-bottom:32px;}
-.eyebrow{color:var(--purple);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
-h1{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.5px;}
-h1 span{background:linear-gradient(90deg,#9b6cff,#6c3ce7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
-.subtitle{color:var(--t2);font-size:15px;margin-top:8px;max-width:560px;margin-inline:auto;}
+
+/* SECTION: HEADER */
+header{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:28px;}
+header img{width:72px;height:72px;object-fit:contain;margin-bottom:10px;}
+.eyebrow{color:var(--indigo);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;}
+h1{font-size:clamp(24px,4vw,36px);font-weight:800;letter-spacing:-.5px;color:var(--text-strong);}
+h1 span{color:var(--indigo);}
+.subtitle{color:var(--muted2);font-size:14px;margin-top:8px;max-width:580px;}
+
 .grid{display:grid;grid-template-columns:1fr 1.05fr;gap:24px;align-items:start;}
 @media(max-width:900px){.grid{grid-template-columns:1fr;}}
-.panel{background:linear-gradient(180deg,var(--bg2),var(--bg));border:1px solid var(--border);border-radius:18px;padding:24px;}
-.panel + .panel{margin-top:0;}
-.section{margin-bottom:24px;}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:24px;}
+.section{margin-bottom:22px;}
 .section:last-child{margin-bottom:0;}
-.section-title{font-size:13px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
-label{display:block;font-size:13px;color:var(--t2);font-weight:500;margin-bottom:6px;}
+.section-title{font-size:12px;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+label{display:block;font-size:12px;color:var(--muted2);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px;min-height:14px;}
+
+/* SECTION: TABS */
+.tabs{display:flex;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:16px;}
+.tab{flex:1;text-align:center;padding:9px;border-radius:7px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:.15s;user-select:none;}
+.tab.active{background:var(--indigo);color:#fff;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* SECTION: FORM */
 input,select{
-  width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;
-  color:var(--t1);font-family:inherit;font-size:15px;padding:11px 13px;outline:none;transition:.18s;
+  width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:inherit;font-size:14px;padding:10px 12px;outline:none;transition:.18s;
 }
-input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-soft);}
+input:focus,select:focus{border-color:var(--indigo);}
+input::placeholder{color:#475569;}
+select option{background:var(--panel);}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
-details{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden;}
-summary{padding:13px 16px;cursor:pointer;font-weight:600;font-size:14px;color:var(--t2);list-style:none;user-select:none;display:flex;align-items:center;justify-content:space-between;}
+details{background:var(--panel2);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+summary{padding:12px 15px;cursor:pointer;font-weight:700;font-size:13px;color:var(--muted2);list-style:none;user-select:none;display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;letter-spacing:.3px;}
 summary::-webkit-details-marker{display:none;}
-summary::after{content:'+';font-size:18px;color:var(--purple);}
+summary::after{content:'+';font-size:16px;color:var(--indigo);}
 details[open] summary::after{content:'−';}
-.details-body{padding:4px 16px 16px;}
-.btn{
-  width:100%;border:none;border-radius:11px;padding:14px;font-family:inherit;font-size:15px;font-weight:700;
-  cursor:pointer;transition:.18s;letter-spacing:.3px;
-}
-.btn-primary{background:linear-gradient(90deg,#7b4cf0,#6c3ce7);color:#fff;box-shadow:0 8px 24px rgba(108,60,231,.35);}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(108,60,231,.45);}
-.btn-add{background:var(--purple-soft);color:var(--purple);border:1px dashed var(--purple);}
-.btn-add:hover{background:rgba(108,60,231,.18);}
-.emp-list{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;}
-.emp-list::-webkit-scrollbar{width:6px;}
-.emp-list::-webkit-scrollbar-thumb{background:var(--purple);border-radius:3px;}
-.emp{display:flex;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;}
+.details-body{padding:4px 15px 15px;display:flex;flex-direction:column;gap:12px;}
+.hint{font-size:11px;color:var(--muted);margin-top:4px;}
+.btn{width:100%;border:none;border-radius:10px;padding:13px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.18s;letter-spacing:.3px;}
+.btn-primary{background:linear-gradient(135deg,var(--indigo),var(--purple));color:#fff;}
+.btn-primary:hover{filter:brightness(1.1);}
+.btn-add{background:rgba(99,102,241,.1);color:var(--indigo);border:1px dashed var(--indigo);}
+.btn-add:hover{background:rgba(99,102,241,.18);}
+.emp-list{margin-top:12px;display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto;}
+.emp{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:9px 13px;}
 .emp-info{flex:1;min-width:0;}
-.emp-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.emp-sal{font-size:13px;color:var(--t2);}
-.emp-remove{background:none;border:none;color:var(--red);cursor:pointer;font-size:18px;padding:4px 8px;border-radius:6px;line-height:1;}
-.emp-remove:hover{background:rgba(231,76,60,.15);}
-.empty{text-align:center;color:var(--t2);font-size:13px;padding:22px;opacity:.7;}
-/* dashboard */
-.dash-empty{text-align:center;padding:80px 20px;color:var(--t2);}
-.dash-empty svg{opacity:.4;margin-bottom:16px;}
-.card{background:linear-gradient(180deg,var(--bg3),var(--bg2));border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;}
-.card-label{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t2);margin-bottom:6px;}
-.card-big{font-size:30px;font-weight:800;letter-spacing:-1px;}
-.card-sub{font-size:13px;color:var(--t2);margin-top:4px;}
-.breakdown{margin-top:14px;border-top:1px solid var(--border);padding-top:14px;display:flex;flex-direction:column;gap:7px;}
-.bd-row{display:flex;justify-content:space-between;font-size:13px;}
-.bd-row span:first-child{color:var(--t2);}
-.bd-row span:last-child{font-weight:600;font-variant-numeric:tabular-nums;}
+.emp-name{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.emp-sal{font-size:12px;color:var(--muted2);}
+.emp-remove{background:none;border:none;color:var(--red);cursor:pointer;font-size:17px;padding:4px 8px;border-radius:6px;line-height:1;}
+.emp-remove:hover{background:rgba(244,63,94,.15);}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:18px;}
+
+/* SECTION: DASHBOARD */
+.dash-empty{text-align:center;padding:70px 20px;color:var(--muted2);}
+.dash-empty svg{opacity:.4;margin-bottom:14px;}
+.card{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;}
+.card-label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted2);margin-bottom:6px;}
+.card-big{font-size:28px;font-weight:800;letter-spacing:-.5px;color:var(--text-strong);}
+.card-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+.breakdown{margin-top:12px;border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px;}
+.bd-row{display:flex;justify-content:space-between;font-size:12px;}
+.bd-row span:first-child{color:var(--muted2);}
+.bd-row span:last-child{font-weight:600;font-variant-numeric:tabular-nums;color:var(--text);}
 .regimes{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 @media(max-width:520px){.regimes{grid-template-columns:1fr;}}
-.regime{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px;position:relative;}
+.regime{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:14px;position:relative;}
 .regime.best{border-color:var(--green);box-shadow:0 0 0 1px var(--green);}
-.regime-tag{position:absolute;top:-9px;right:12px;background:var(--green);color:#04140f;font-size:10px;font-weight:800;padding:3px 9px;border-radius:6px;letter-spacing:.5px;}
-.regime-name{font-size:13px;font-weight:700;color:var(--t2);margin-bottom:8px;}
-.regime-cost{font-size:21px;font-weight:800;letter-spacing:-.5px;}
-.regime-head{font-size:12px;color:var(--t2);margin-top:6px;}
-.regime-diff{font-size:13px;font-weight:600;margin-top:8px;}
-.alert{border-radius:16px;padding:20px;text-align:center;font-weight:600;}
-.alert.up{background:rgba(231,76,60,.12);border:1px solid var(--red);color:var(--red);}
-.alert.down{background:rgba(0,217,160,.12);border:1px solid var(--green);color:var(--green);}
-.alert-big{font-size:26px;font-weight:800;display:block;margin-top:4px;}
-.foot-note{font-size:12px;color:var(--t2);opacity:.7;margin-top:8px;}
-footer{text-align:center;margin-top:40px;color:var(--t2);font-size:13px;opacity:.7;}
-footer a{color:var(--purple);text-decoration:none;}
+.regime-tag{position:absolute;top:-9px;right:12px;background:var(--green);color:#04140f;font-size:10px;font-weight:800;padding:3px 9px;border-radius:6px;letter-spacing:.3px;}
+.regime-name{font-size:12px;font-weight:700;color:var(--muted2);margin-bottom:8px;}
+.regime-cost{font-size:19px;font-weight:800;letter-spacing:-.3px;color:var(--text-strong);}
+.regime-year{font-size:11px;color:var(--muted);margin-top:2px;}
+.regime-head{font-size:11px;color:var(--muted2);margin-top:6px;}
+.regime-diff{font-size:12px;font-weight:600;margin-top:8px;}
+.alert{border-radius:14px;padding:18px;text-align:center;font-weight:600;font-size:13px;}
+.alert.up{background:rgba(244,63,94,.1);border:1px solid var(--red);color:#fca5b1;}
+.alert.down{background:rgba(34,211,160,.1);border:1px solid var(--green);color:var(--green);}
+.alert-big{font-size:22px;font-weight:800;display:block;margin-top:4px;}
+.alert-year{font-size:13px;font-weight:700;display:block;margin-top:4px;color:var(--text-strong);}
+.foot-note{font-size:11px;color:var(--muted2);margin-top:8px;}
+footer{text-align:center;margin-top:36px;color:var(--muted);font-size:12px;}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">// WORKFORCE MANAGEMENT</div>
-    <h1>Simulador de <span>Escalas & Custo Real</span></h1>
-    <p class="subtitle">Calcule o custo real por colaborador e compare regimes de jornada (6x1, 5x2 e 12x36) com encargos da CLT.</p>
+    <img src="logo.png" alt="Hub dos Restaurantes">
+    <div class="eyebrow">Simulador comercial</div>
+    <h1>Escalas & <span>Custo Real</span></h1>
+    <p class="subtitle">Compare o custo real por colaborador e o impacto financeiro de migrar do regime 6x1 para 5x2 Fixo, 5x2 Rotativo ou 12x36.</p>
   </header>
 
   <div class="grid">
     <!-- ESQUERDA: configuração -->
     <div class="panel">
       <div class="section">
-        <div class="section-title">⚙️ Operação</div>
-        <div class="row-3">
-          <div><label>Abertura</label><input type="time" id="abertura" value="11:00"></div>
-          <div><label>Fechamento</label><input type="time" id="fechamento" value="23:00"></div>
-          <div><label>Dias/semana</label><input type="number" id="dias" value="7" min="1" max="7"></div>
+        <div class="section-title">Quadro de colaboradores</div>
+        <div class="tabs">
+          <div class="tab active" id="tabRapidoBtn" onclick="setModo('rapido')">Modo rápido</div>
+          <div class="tab" id="tabDetalhadoBtn" onclick="setModo('detalhado')">Modo detalhado</div>
+        </div>
+
+        <div class="tab-panel active" id="tabRapido">
+          <div class="row">
+            <div><label>Qtd. colaboradores</label><input type="number" id="qtdRapido" placeholder="10" min="1"></div>
+            <div><label>Salário médio (R$)</label><input type="number" id="salRapido" placeholder="1600"></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tabDetalhado">
+          <div class="row">
+            <div><label>Nome / Cargo</label><input type="text" id="empNome" placeholder="Ex: Garçom"></div>
+            <div><label>Salário base (R$)</label><input type="number" id="empSal" placeholder="1500"></div>
+          </div>
+          <button class="btn btn-add" style="margin-top:12px" onclick="addEmp()">+ Adicionar colaborador</button>
+          <div class="emp-list" id="empList"><div class="empty">Nenhum colaborador. Adicione acima.</div></div>
         </div>
       </div>
 
       <div class="section">
+        <div class="section-title">Jornada 5x2</div>
+        <div><label>Horas/semana no 5x2</label><input type="number" id="jornada5x2" value="40" min="1" max="44"></div>
+      </div>
+
+      <div class="section">
         <details>
-          <summary>Configurações avançadas de encargos</summary>
+          <summary>Encargos CLT (base)</summary>
           <div class="details-body">
             <div class="row">
               <div><label>FGTS (%)</label><input type="number" id="fgts" value="8" step="0.01"></div>
               <div><label>Férias + 1/3 (%)</label><input type="number" id="ferias" value="11.11" step="0.01"></div>
             </div>
-            <div class="row" style="margin-top:12px">
-              <div><label>13º Salário (%)</label><input type="number" id="decimo" value="8.33" step="0.01"></div>
+            <div class="row">
+              <div><label>13º salário (%)</label><input type="number" id="decimo" value="8.33" step="0.01"></div>
               <div><label>INSS + RAT (%)</label><input type="number" id="inss" value="21.5" step="0.01"></div>
             </div>
-            <div style="margin-top:12px">
+            <div>
               <label>Regime tributário</label>
               <select id="regime">
                 <option value="simples">Simples Nacional (sem INSS patronal)</option>
-                <option value="lucroreal" selected>Lucro Real / Presumido (INSS 20% + RAT 1,5%)</option>
+                <option value="lucroreal" selected>Lucro Real / Presumido (INSS patronal)</option>
               </select>
             </div>
           </div>
@@ -139,38 +170,58 @@ footer a{color:var(--purple);text-decoration:none;}
       </div>
 
       <div class="section">
-        <div class="section-title">👥 Quadro de colaboradores</div>
-        <div class="row">
-          <div><label>Nome / Cargo</label><input type="text" id="empNome" placeholder="Ex: Garçom"></div>
-          <div><label>Salário base (R$)</label><input type="number" id="empSal" placeholder="1500"></div>
-        </div>
-        <button class="btn btn-add" style="margin-top:12px" onclick="addEmp()">+ Adicionar colaborador</button>
-        <div class="emp-list" id="empList"><div class="empty">Nenhum colaborador. Adicione acima.</div></div>
+        <details>
+          <summary>Encargos extras (editável por cliente)</summary>
+          <div class="details-body">
+            <div class="row">
+              <div><label>Adicional noturno (%)</label><input type="number" id="noturno" value="0" step="0.01"></div>
+              <div><label>DSR (%)</label><input type="number" id="dsr" value="0" step="0.01"></div>
+            </div>
+            <div class="row">
+              <div><label>Rescisão / multa FGTS (%)</label><input type="number" id="rescisao" value="3.2" step="0.01"></div>
+              <div><label>HE 6x1 — domingo/feriado (%)</label><input type="number" id="he6x1" value="10" step="0.01"></div>
+            </div>
+            <div class="row">
+              <div><label>Vale transporte (R$/colab)</label><input type="number" id="vt" value="220" step="1"></div>
+              <div><label>Vale refeição/alim. (R$/colab)</label><input type="number" id="vr" value="450" step="1"></div>
+            </div>
+            <p class="hint">HE 6x1 se aplica só ao regime atual (domingos/feriados trabalhados). Os demais percentuais incidem sobre todos os regimes.</p>
+          </div>
+        </details>
       </div>
 
-      <button class="btn btn-primary" onclick="simular()">⚡ Simular impacto</button>
+      <button class="btn btn-primary" onclick="simular()">Simular impacto</button>
     </div>
 
     <!-- DIREITA: dashboard -->
     <div class="panel" id="dash">
       <div class="dash-empty">
-        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#6c3ce7" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 14l3-4 3 2 5-7"/></svg>
-        <p>Adicione colaboradores e clique em <b>Simular impacto</b> para ver os cenários.</p>
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 14l3-4 3 2 5-7"/></svg>
+        <p>Preencha o quadro de colaboradores e clique em <b>Simular impacto</b> para ver os cenários.</p>
       </div>
     </div>
   </div>
 
   <footer>
-    Ferramenta de simulação — não substitui consultoria contábil. Cálculos baseados em provisões CLT padrão.<br>
-    Feito por <a href="https://github.com/felipeele">Felipe Ferreira</a>
+    Ferramenta de simulação — não substitui consultoria contábil e trabalhista. Cálculos baseados em provisões CLT padrão, parametrizáveis por cliente.
   </footer>
 </div>
 
 <script>
 'use strict';
 let emps = [];
+let modo = 'rapido';
 const $ = id => document.getElementById(id);
 const brl = v => 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function setModo(m){
+  modo = m;
+  $('tabRapidoBtn').classList.toggle('active', m==='rapido');
+  $('tabDetalhadoBtn').classList.toggle('active', m==='detalhado');
+  $('tabRapido').classList.toggle('active', m==='rapido');
+  $('tabDetalhado').classList.toggle('active', m==='detalhado');
+}
 
 function addEmp(){
   const nome = $('empNome').value.trim();
@@ -193,49 +244,67 @@ function renderEmps(){
       <button class="emp-remove" onclick="removeEmp(${i})" title="Remover">×</button>
     </div>`).join('');
 }
-function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+$('empSal').addEventListener('keydown', e=>{ if(e.key==='Enter') addEmp(); });
 
-// custo real mensal de um salário, aplicando provisões
-function custoReal(sal, p){
-  return sal * (1 + p.fgts + p.ferias + p.decimo + p.inss);
+function getSalarios(){
+  if(modo==='rapido'){
+    const qtd = Math.max(0, parseInt($('qtdRapido').value)||0);
+    const sal = parseFloat($('salRapido').value)||0;
+    if(!qtd || !sal) return [];
+    return Array.from({length:qtd}, ()=>sal);
+  }
+  return emps.map(e=>e.sal);
 }
 
 function simular(){
-  if(!emps.length){ return; }
+  const salarios = getSalarios();
+  if(!salarios.length){ return; }
+
   const p = {
     fgts: (+$('fgts').value||0)/100,
     ferias: (+$('ferias').value||0)/100,
     decimo: (+$('decimo').value||0)/100,
     inss: $('regime').value==='simples' ? 0 : (+$('inss').value||0)/100,
+    noturno: (+$('noturno').value||0)/100,
+    dsr: (+$('dsr').value||0)/100,
+    rescisao: (+$('rescisao').value||0)/100,
+    he6x1: (+$('he6x1').value||0)/100,
+    vt: +$('vt').value||0,
+    vr: +$('vr').value||0,
+    jornada5x2: Math.min(44, Math.max(1, +$('jornada5x2').value||40)),
   };
-  const dias = +$('dias').value||7;
 
-  // cenário atual: 6x1 (jornada 44h)
-  const custos = emps.map(e=>custoReal(e.sal, p));
-  const totalAtual = custos.reduce((a,b)=>a+b,0);
-  const qtdAtual = emps.length;
-  const horasAtuais = qtdAtual * 44;        // capacidade operacional atual
-  const custoMedio = totalAtual / qtdAtual;
+  const percTotal = p.fgts + p.ferias + p.decimo + p.inss + p.noturno + p.dsr + p.rescisao;
+  const qtdAtual = salarios.length;
+  const baseTot = salarios.reduce((a,b)=>a+b,0);
 
-  // breakdown agregado
-  const baseTot = emps.reduce((a,e)=>a+e.sal,0);
+  const custosSalariais = salarios.map(s=>s*(1+percTotal));
+  const totalSalarial = custosSalariais.reduce((a,b)=>a+b,0);
+  const custoMedioSalarial = totalSalarial / qtdAtual;
+  const beneficiosPorCabeca = p.vt + p.vr;
+  const totalAtual = totalSalarial*(1+p.he6x1) + qtdAtual*beneficiosPorCabeca;
+
+  const horasAtuais = qtdAtual * 44; // capacidade operacional no regime 6x1
+
   const bd = {
     base: baseTot,
-    fgts: baseTot*p.fgts, ferias: baseTot*p.ferias,
-    decimo: baseTot*p.decimo, inss: baseTot*p.inss,
+    fgts: baseTot*p.fgts, ferias: baseTot*p.ferias, decimo: baseTot*p.decimo, inss: baseTot*p.inss,
+    noturno: baseTot*p.noturno, dsr: baseTot*p.dsr, rescisao: baseTot*p.rescisao,
+    he6x1: totalSalarial*p.he6x1,
+    vt: qtdAtual*p.vt, vr: qtdAtual*p.vr,
   };
 
-  // regimes: para manter mesma capacidade de horas, recalcula headcount
   const regimes = [
-    { nome:'6x1 (atual)', jornada:44, ref:true },
-    { nome:'5x2 Fixo', jornada:40 },
-    { nome:'5x2 Rotativo', jornada:40, folguista:true },
+    { nome:'6x1 (atual)', jornada:44, ref:true, he:true },
+    { nome:'5x2 Fixo', jornada:p.jornada5x2 },
+    { nome:'5x2 Rotativo', jornada:p.jornada5x2, folguista:true },
     { nome:'12x36', jornada:36 },
   ].map(r=>{
     const headcount = Math.ceil(horasAtuais / r.jornada);
-    let custo = headcount * custoMedio;
-    // 5x2 rotativo: adicional de folguista (~+8% pela cobertura de domingos)
-    if(r.folguista) custo *= 1.08;
+    let custoSalarial = headcount * custoMedioSalarial;
+    if(r.he) custoSalarial *= (1 + p.he6x1);
+    if(r.folguista) custoSalarial *= 1.08; // cobertura de folguista nos domingos
+    const custo = custoSalarial + headcount*beneficiosPorCabeca;
     return {...r, headcount, custo};
   });
 
@@ -245,14 +314,20 @@ function simular(){
   $('dash').innerHTML = `
     <div class="card">
       <div class="card-label">Cenário atual · 6x1</div>
-      <div class="card-big">${brl(totalAtual)}</div>
-      <div class="card-sub">${qtdAtual} colaboradores · ${horasAtuais}h/semana de capacidade</div>
+      <div class="card-big">${brl(totalAtual)}<span style="font-size:13px;color:var(--muted);font-weight:600"> /mês</span></div>
+      <div class="card-sub">${qtdAtual} colaboradores · ${brl(totalAtual*12)}/ano · ${horasAtuais}h/semana de capacidade</div>
       <div class="breakdown">
         <div class="bd-row"><span>Salário base</span><span>${brl(bd.base)}</span></div>
         <div class="bd-row"><span>FGTS</span><span>${brl(bd.fgts)}</span></div>
         <div class="bd-row"><span>Férias + 1/3</span><span>${brl(bd.ferias)}</span></div>
         <div class="bd-row"><span>13º salário</span><span>${brl(bd.decimo)}</span></div>
         <div class="bd-row"><span>INSS + RAT</span><span>${brl(bd.inss)}</span></div>
+        ${bd.noturno>0?`<div class="bd-row"><span>Adicional noturno</span><span>${brl(bd.noturno)}</span></div>`:''}
+        ${bd.dsr>0?`<div class="bd-row"><span>DSR</span><span>${brl(bd.dsr)}</span></div>`:''}
+        <div class="bd-row"><span>Rescisão / multa FGTS</span><span>${brl(bd.rescisao)}</span></div>
+        <div class="bd-row"><span>HE 6x1 (domingo/feriado)</span><span>${brl(bd.he6x1)}</span></div>
+        <div class="bd-row"><span>Vale transporte</span><span>${brl(bd.vt)}</span></div>
+        <div class="bd-row"><span>Vale refeição/alim.</span><span>${brl(bd.vr)}</span></div>
       </div>
     </div>
 
@@ -265,26 +340,26 @@ function simular(){
           ${isBest?'<span class="regime-tag">MENOR CUSTO</span>':''}
           <div class="regime-name">${r.nome}</div>
           <div class="regime-cost">${brl(r.custo)}</div>
+          <div class="regime-year">${brl(r.custo*12)}/ano</div>
           <div class="regime-head">${r.headcount} colaboradores · ${r.jornada}h</div>
-          ${r.ref?'<div class="regime-diff" style="color:var(--t2)">referência</div>'
+          ${r.ref?'<div class="regime-diff" style="color:var(--muted2)">referência</div>'
             :`<div class="regime-diff" style="color:${diff>0?'var(--red)':'var(--green)'}">
                 ${diff>0?'▲ +':'▼ '}${brl(Math.abs(diff))}/mês</div>`}
         </div>`;
       }).join('')}
     </div>
 
-    ${(()=>{ const d = best.custo - ref;
+    ${(()=>{ const d = best.custo - ref; const headDiff = best.headcount - qtdAtual;
       if(best.ref || Math.abs(d)<1) return `<div class="alert down" style="margin-top:16px">O regime atual (6x1) já é o de menor custo.</div>`;
       return `<div class="alert down" style="margin-top:16px">
-        Melhor cenário: <b>${best.nome}</b><span class="alert-big">Economia de ${brl(Math.abs(d))}/mês</span>
-        <div class="foot-note">Requer ajuste de ${best.headcount - qtdAtual >=0 ? '+'+(best.headcount-qtdAtual) : (best.headcount-qtdAtual)} colaboradores para manter a cobertura.</div>
+        Melhor cenário: <b>${best.nome}</b>
+        <span class="alert-big">Economia de ${brl(Math.abs(d))}/mês</span>
+        <span class="alert-year">${brl(Math.abs(d)*12)}/ano</span>
+        <div class="foot-note">Requer ${headDiff>=0?'+'+headDiff:headDiff} colaboradores pra manter a mesma cobertura (${best.headcount} no total).</div>
       </div>`;
     })()}
   `;
 }
-
-// Enter no salário adiciona
-$('empSal').addEventListener('keydown',e=>{ if(e.key==='Enter') addEmp(); });
 </script>
 </body>
 </html>
