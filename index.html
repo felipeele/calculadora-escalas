@@ -102,6 +102,32 @@ details[open] summary::after{content:'−';}
 .alert-big{font-size:22px;font-weight:800;display:block;margin-top:4px;}
 .alert-year{font-size:13px;font-weight:700;display:block;margin-top:4px;color:var(--text-strong);}
 .foot-note{font-size:11px;color:var(--muted2);margin-top:8px;}
+
+/* SECTION: TURNOS */
+.turno-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.turno-item{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;}
+.turno-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.turno-item-info{flex:1;min-width:0;}
+.turno-item-name{font-weight:600;font-size:13px;}
+.turno-item-horario{font-size:11px;color:var(--muted2);}
+.turno-add-row{display:grid;grid-template-columns:1.3fr .8fr .8fr auto;gap:8px;align-items:end;}
+
+/* SECTION: ESCALA */
+.escala-panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:24px;margin-top:24px;}
+.escala-controls{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:18px;}
+@media(max-width:800px){.escala-controls{grid-template-columns:1fr 1fr;}}
+.escala-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;}
+table.escala{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap;}
+table.escala th,table.escala td{padding:7px 9px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);text-align:center;}
+table.escala th{background:var(--panel2);color:var(--muted2);font-weight:700;position:sticky;top:0;}
+table.escala td.nome-col,table.escala th.nome-col{position:sticky;left:0;background:var(--panel2);text-align:left;font-weight:600;z-index:1;min-width:140px;}
+table.escala td.fds{background:rgba(99,102,241,.06);}
+.badge-turno{display:inline-block;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:700;color:#04140f;}
+.badge-folga{display:inline-block;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:700;background:var(--panel2);color:var(--muted);}
+.escala-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12px;color:var(--muted2);}
+.escala-legend span{display:flex;align-items:center;gap:6px;}
+.escala-resumo{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.escala-resumo .card{margin-bottom:0;padding:12px 14px;}
 footer{text-align:center;margin-top:36px;color:var(--muted);font-size:12px;}
 </style>
 </head>
@@ -129,12 +155,14 @@ footer{text-align:center;margin-top:36px;color:var(--muted);font-size:12px;}
             <div><label>Qtd. colaboradores</label><input type="number" id="qtdRapido" placeholder="10" min="1"></div>
             <div><label>Salário médio (R$)</label><input type="number" id="salRapido" placeholder="1600"></div>
           </div>
+          <div style="margin-top:12px"><label>Turno (aplicado a todos)</label><select id="turnoRapido"></select></div>
         </div>
 
         <div class="tab-panel" id="tabDetalhado">
-          <div class="row">
+          <div class="row-3">
             <div><label>Nome / Cargo</label><input type="text" id="empNome" placeholder="Ex: Garçom"></div>
             <div><label>Salário base (R$)</label><input type="number" id="empSal" placeholder="1500"></div>
+            <div><label>Turno</label><select id="empTurno"></select></div>
           </div>
           <button class="btn btn-add" style="margin-top:12px" onclick="addEmp()">+ Adicionar colaborador</button>
           <div class="emp-list" id="empList"><div class="empty">Nenhum colaborador. Adicione acima.</div></div>
@@ -144,6 +172,22 @@ footer{text-align:center;margin-top:36px;color:var(--muted);font-size:12px;}
       <div class="section">
         <div class="section-title">Jornada 5x2</div>
         <div><label>Horas/semana no 5x2</label><input type="number" id="jornada5x2" value="40" min="1" max="44"></div>
+      </div>
+
+      <div class="section">
+        <details>
+          <summary>Turnos cadastrados</summary>
+          <div class="details-body">
+            <div class="turno-list" id="turnoList"></div>
+            <div class="turno-add-row">
+              <div><label>Nome</label><input type="text" id="turnoNome" placeholder="Ex: Noite"></div>
+              <div><label>Início</label><input type="time" id="turnoIni" value="08:00"></div>
+              <div><label>Fim</label><input type="time" id="turnoFim" value="18:00"></div>
+              <button class="btn btn-add" style="width:auto;padding:10px 14px" onclick="addTurno()">+</button>
+            </div>
+            <p class="hint">Usado só pra rotular a escala gerada abaixo (não entra no cálculo de custo). O regime 12x36 ignora esses turnos e usa Plantão A/B.</p>
+          </div>
+        </details>
       </div>
 
       <div class="section">
@@ -202,6 +246,28 @@ footer{text-align:center;margin-top:36px;color:var(--muted);font-size:12px;}
     </div>
   </div>
 
+  <div class="escala-panel">
+    <div class="section-title">Escala real do mês (quem trabalha, quem folga)</div>
+    <div class="escala-controls">
+      <div><label>Regime</label>
+        <select id="regimeEscala">
+          <option value="6x1">6x1</option>
+          <option value="5x2fixo">5x2 Fixo</option>
+          <option value="5x2rot" selected>5x2 Rotativo</option>
+          <option value="12x36">12x36</option>
+        </select>
+      </div>
+      <div><label>Mês</label><input type="month" id="mesEscala"></div>
+      <div></div>
+      <button class="btn btn-primary" style="margin-top:0" onclick="gerarEscala()">Gerar escala</button>
+    </div>
+    <div id="escalaOut">
+      <div class="dash-empty" style="padding:30px 20px">
+        <p>Cadastre os colaboradores acima e clique em <b>Gerar escala</b> pra ver o calendário do mês.</p>
+      </div>
+    </div>
+  </div>
+
   <footer>
     Ferramenta de simulação — não substitui consultoria contábil e trabalhista. Cálculos baseados em provisões CLT padrão, parametrizáveis por cliente.
   </footer>
@@ -211,6 +277,11 @@ footer{text-align:center;margin-top:36px;color:var(--muted);font-size:12px;}
 'use strict';
 let emps = [];
 let modo = 'rapido';
+let turnos = [
+  {id:1, nome:'Manhã', ini:'07:00', fim:'15:00', cor:'#6366f1'},
+  {id:2, nome:'Tarde', ini:'15:00', fim:'23:00', cor:'#7c3aed'},
+];
+let proxTurnoId = 3;
 const $ = id => document.getElementById(id);
 const brl = v => 'R$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -227,11 +298,13 @@ function addEmp(){
   const nome = $('empNome').value.trim();
   const sal = parseFloat($('empSal').value);
   if(!nome || !sal || sal<=0){ return; }
-  emps.push({nome, sal});
+  const turnoId = +$('empTurno').value || turnos[0].id;
+  emps.push({nome, sal, turnoId});
   $('empNome').value=''; $('empSal').value=''; $('empNome').focus();
   renderEmps();
 }
 function removeEmp(i){ emps.splice(i,1); renderEmps(); }
+function nomeTurno(id){ const t = turnos.find(t=>t.id===id); return t ? t.nome : '—'; }
 function renderEmps(){
   const el = $('empList');
   if(!emps.length){ el.innerHTML = '<div class="empty">Nenhum colaborador. Adicione acima.</div>'; return; }
@@ -239,12 +312,46 @@ function renderEmps(){
     <div class="emp">
       <div class="emp-info">
         <div class="emp-name">${esc(e.nome)}</div>
-        <div class="emp-sal">${brl(e.sal)}</div>
+        <div class="emp-sal">${brl(e.sal)} · ${esc(nomeTurno(e.turnoId))}</div>
       </div>
       <button class="emp-remove" onclick="removeEmp(${i})" title="Remover">×</button>
     </div>`).join('');
 }
 $('empSal').addEventListener('keydown', e=>{ if(e.key==='Enter') addEmp(); });
+
+/* ---- Turnos ---- */
+function populateTurnoSelects(){
+  const opts = turnos.map(t=>`<option value="${t.id}">${esc(t.nome)} (${t.ini}–${t.fim})</option>`).join('');
+  $('empTurno').innerHTML = opts;
+  $('turnoRapido').innerHTML = opts;
+}
+function renderTurnos(){
+  $('turnoList').innerHTML = turnos.map((t,i)=>`
+    <div class="turno-item">
+      <div class="turno-dot" style="background:${t.cor}"></div>
+      <div class="turno-item-info">
+        <div class="turno-item-name">${esc(t.nome)}</div>
+        <div class="turno-item-horario">${t.ini} – ${t.fim}</div>
+      </div>
+      ${turnos.length>1 ? `<button class="emp-remove" onclick="removeTurno(${i})" title="Remover">×</button>` : ''}
+    </div>`).join('');
+  populateTurnoSelects();
+}
+const PALETA_TURNOS = ['#6366f1','#7c3aed','#22d3a0','#f59e0b','#06b6d4','#f43f5e'];
+function addTurno(){
+  const nome = $('turnoNome').value.trim();
+  const ini = $('turnoIni').value, fim = $('turnoFim').value;
+  if(!nome || !ini || !fim) return;
+  const cor = PALETA_TURNOS[turnos.length % PALETA_TURNOS.length];
+  turnos.push({id:proxTurnoId++, nome, ini, fim, cor});
+  $('turnoNome').value='';
+  renderTurnos();
+}
+function removeTurno(i){
+  if(turnos.length<=1) return;
+  turnos.splice(i,1);
+  renderTurnos();
+}
 
 function getSalarios(){
   if(modo==='rapido'){
@@ -360,6 +467,104 @@ function simular(){
     })()}
   `;
 }
+
+/* ---- Escala real (calendário mensal) ---- */
+const DIAS_SEMANA = ['D','S','T','Q','Q','S','S'];
+const PARES_FOLGA = [[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[0,1]]; // pares de dia da semana (0=Dom)
+
+function listaPessoasEscala(){
+  if(modo==='rapido'){
+    const qtd = Math.max(0, parseInt($('qtdRapido').value)||0);
+    const turnoId = +$('turnoRapido').value || turnos[0].id;
+    return Array.from({length:qtd}, (_,i)=>({nome:'Colaborador '+(i+1), turnoId}));
+  }
+  return emps.map(e=>({nome:e.nome, turnoId:e.turnoId}));
+}
+
+function gerarEscala(){
+  const pessoas = listaPessoasEscala();
+  if(!pessoas.length){
+    $('escalaOut').innerHTML = '<div class="dash-empty" style="padding:30px 20px"><p>Cadastre pelo menos 1 colaborador antes de gerar a escala.</p></div>';
+    return;
+  }
+  const regime = $('regimeEscala').value;
+  let [ano, mes] = ($('mesEscala').value || '').split('-').map(Number);
+  if(!ano || !mes){ const hoje=new Date(); ano=hoje.getFullYear(); mes=hoje.getMonth()+1; $('mesEscala').value = ano+'-'+String(mes).padStart(2,'0'); }
+  const diasNoMes = new Date(ano, mes, 0).getDate();
+
+  const grade = pessoas.map((p,i)=>{
+    const dias = [];
+    for(let d=1; d<=diasNoMes; d++){
+      const wd = new Date(ano, mes-1, d).getDay();
+      const semana = Math.floor((d-1)/7);
+      let folga, grupo;
+      if(regime==='6x1'){
+        folga = wd === ((i+semana)%7);
+      } else if(regime==='5x2fixo'){
+        folga = PARES_FOLGA[i%7].includes(wd);
+      } else if(regime==='5x2rot'){
+        folga = PARES_FOLGA[(i+semana)%7].includes(wd);
+      } else { // 12x36
+        grupo = i%2;
+        const trabalha = grupo===0 ? (d%2===1) : (d%2===0);
+        folga = !trabalha;
+      }
+      dias.push({d, wd, folga, grupo});
+    }
+    const folgas = dias.filter(x=>x.folga).length;
+    return {...p, dias, folgas, trabalhados: diasNoMes-folgas};
+  });
+
+  renderEscala(grade, diasNoMes, regime);
+}
+
+function renderEscala(grade, diasNoMes, regime){
+  const turnosById = Object.fromEntries(turnos.map(t=>[t.id,t]));
+  const header = Array.from({length:diasNoMes},(_,x)=>x+1)
+    .map(d=>{
+      const wd = grade.length ? grade[0].dias[d-1].wd : 0;
+      const fds = wd===0 || wd===6;
+      return `<th class="${fds?'fds':''}">${d}<br><span style="font-weight:400">${DIAS_SEMANA[wd]}</span></th>`;
+    }).join('');
+
+  const rows = grade.map(p=>{
+    const t = turnosById[p.turnoId];
+    const cells = p.dias.map(x=>{
+      const fds = x.wd===0 || x.wd===6;
+      if(x.folga) return `<td class="${fds?'fds':''}"><span class="badge-folga">folga</span></td>`;
+      if(regime==='12x36') return `<td class="${fds?'fds':''}"><span class="badge-turno" style="background:${x.grupo===0?'#22d3a0':'#06b6d4'}">${x.grupo===0?'A':'B'}</span></td>`;
+      return `<td class="${fds?'fds':''}"><span class="badge-turno" style="background:${t?t.cor:'#6366f1'}">${t?esc(t.nome.slice(0,3)):'—'}</span></td>`;
+    }).join('');
+    return `<tr><td class="nome-col">${esc(p.nome)}${regime!=='12x36'?`<div class="hint" style="margin-top:2px">${t?esc(t.nome):''}</div>`:''}</td>${cells}</tr>`;
+  }).join('');
+
+  const totalFolgas = grade.reduce((a,p)=>a+p.folgas,0);
+  const mediaFolgas = (totalFolgas/grade.length).toFixed(1);
+
+  $('escalaOut').innerHTML = `
+    <div class="escala-wrap">
+      <table class="escala">
+        <thead><tr><th class="nome-col">Colaborador</th>${header}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="escala-legend">
+      ${regime==='12x36'
+        ? `<span><span class="badge-turno" style="background:#22d3a0">A</span> Plantão A</span><span><span class="badge-turno" style="background:#06b6d4">B</span> Plantão B</span>`
+        : turnos.map(t=>`<span><span class="badge-turno" style="background:${t.cor}">${esc(t.nome.slice(0,3))}</span> ${esc(t.nome)} (${t.ini}–${t.fim})</span>`).join('')}
+      <span><span class="badge-folga">folga</span> dia de folga</span>
+    </div>
+    <div class="escala-resumo">
+      <div class="card"><div class="card-label">Folgas no mês</div><div class="card-big" style="font-size:20px">${mediaFolgas}<span style="font-size:12px;color:var(--muted)"> média/colab.</span></div></div>
+      <div class="card"><div class="card-label">Colaboradores</div><div class="card-big" style="font-size:20px">${grade.length}</div></div>
+      <div class="card"><div class="card-label">Dias no mês</div><div class="card-big" style="font-size:20px">${diasNoMes}</div></div>
+    </div>
+    <p class="hint" style="margin-top:12px">Folga distribuída de forma equilibrada entre o time. Esta escala NÃO valida cobertura mínima por turno/dia (quantas pessoas precisam estar presentes) — revisão manual do responsável pela operação é recomendada.</p>
+  `;
+}
+
+renderTurnos();
+(function(){ const hoje=new Date(); $('mesEscala').value = hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0'); })();
 </script>
 </body>
 </html>
